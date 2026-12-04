@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -17,4 +17,12 @@ const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? join(rootDir, "output");
 mkdirSync(outDir, { recursive: true });
 const outPath = join(outDir, "entry.txt");
 writeFileSync(outPath, recipe, "utf8");
+const readBack = readFileSync(outPath, "utf8");
+if (readBack !== recipe) {
+  throw new Error("Read-back validation failed: entry.txt differs from the recipe text");
+}
+if (readBack.length < 1 || readBack.length > 1000) {
+  throw new Error(`Read-back validation failed: entry.txt is ${readBack.length} characters, outside the 1-1000 gate`);
+}
 console.log(`Wrote ${recipe.length} characters to ${outPath}`);
+console.log("Read-back validation passed: entry.txt is byte-identical to the recipe text");
